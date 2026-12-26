@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" aria-label="Your phone or computer reaches your server by HTTPS, WhatsApp or DNS, whichever gets through, and the server reaches the internet" font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<rect width="900" height="330" rx="20" fill="#F4FAF7"/>
+<rect x="25" y="95" width="150" height="140" rx="16" fill="#fff" stroke="#CFE3DA" stroke-width="2"/>
+<g fill="none" stroke="#0E8F63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="84" y="112" width="32" height="54" rx="6"/><path d="M96,157h8"/></g>
+<text x="100" y="195" font-size="17" font-weight="600" fill="#12352B" text-anchor="middle">Your phone</text>
+<text x="100" y="217" font-size="14" font-weight="400" fill="#54706A" text-anchor="middle">or computer</text>
+<rect x="215" y="30" width="270" height="270" rx="16" fill="#FDF1E7" stroke="#E3A877" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="350" y="59" font-size="15" font-weight="600" fill="#8A4B16" text-anchor="middle">The network that blocks you</text>
+<path d="M177,165 C205,165 195,108 235,108 H465 C505,108 495,165 521,165" fill="none" stroke="#0E8F63" stroke-width="7" opacity="1"/>
+<rect x="265" y="89" width="170" height="38" rx="19" fill="#fff" stroke="#0E8F63" stroke-width="2"/>
+<text x="350" y="114" font-size="17" font-weight="400" fill="#12352B" text-anchor="middle"><tspan font-weight="600">HTTPS</tspan><tspan fill="#54706A" font-size="14"> · fast</tspan></text>
+<path d="M177,165 C205,165 195,174 235,174 H465 C505,174 495,165 521,165" fill="none" stroke="#0E8F63" stroke-width="4.5" opacity="0.8"/>
+<rect x="265" y="155" width="170" height="38" rx="19" fill="#fff" stroke="#0E8F63" stroke-width="2"/>
+<text x="350" y="180" font-size="17" font-weight="400" fill="#12352B" text-anchor="middle"><tspan font-weight="600">WhatsApp</tspan><tspan fill="#54706A" font-size="14"> · medium</tspan></text>
+<path d="M177,165 C205,165 195,240 235,240 H465 C505,240 495,165 521,165" fill="none" stroke="#0E8F63" stroke-width="2.5" opacity="0.6"/>
+<rect x="265" y="221" width="170" height="38" rx="19" fill="#fff" stroke="#0E8F63" stroke-width="2"/>
+<text x="350" y="246" font-size="17" font-weight="400" fill="#12352B" text-anchor="middle"><tspan font-weight="600">DNS</tspan><tspan fill="#54706A" font-size="14"> · slow</tspan></text>
+<path d="M517,155 L531,165 L517,175 Z" fill="#0E8F63"/>
+<rect x="533" y="95" width="150" height="140" rx="16" fill="#fff" stroke="#CFE3DA" stroke-width="2"/>
+<g fill="none" stroke="#0E8F63" stroke-width="4" stroke-linecap="round"><rect x="580" y="113" width="56" height="22" rx="5"/><rect x="580" y="143" width="56" height="22" rx="5"/><path d="M590,124h.1M590,154h.1M604,124h20M604,154h20"/></g>
+<text x="608" y="195" font-size="17" font-weight="600" fill="#12352B" text-anchor="middle">Your server</text>
+<text x="608" y="217" font-size="14" font-weight="400" fill="#54706A" text-anchor="middle">on any cheap VPS</text>
+<path d="M685,165 H718" stroke="#0E8F63" stroke-width="7"/><path d="M715,153 L731,165 L715,177 Z" fill="#0E8F63"/>
+<rect x="733" y="95" width="142" height="140" rx="16" fill="#fff" stroke="#CFE3DA" stroke-width="2"/>
+<g fill="none" stroke="#0E8F63" stroke-width="4"><circle cx="804" cy="139" r="27"/><ellipse cx="804" cy="139" rx="11" ry="27"/><path d="M777,139h54"/></g>
+<text x="804" y="195" font-size="17" font-weight="600" fill="#12352B" text-anchor="middle">The internet</text>
+<text x="804" y="217" font-size="14" font-weight="400" fill="#54706A" text-anchor="middle">as usual</text>
+</svg>
