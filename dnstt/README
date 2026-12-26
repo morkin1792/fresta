@@ -1,0 +1,4 @@
+These two packages are copied, with nothing changed but QueueSize, from dnstt by David Fifield
+(https://www.bamsoftware.com/software/dnstt/), which is in the public domain
+(CC0, see COPYING): the DNS message codec, and the packet queues that let a
+reliable session ride on DNS queries and answers.

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="120" height="120" role="img" aria-label="Fresta">
+  <rect x="18" y="18" width="72" height="72" rx="17" fill="#0B1412"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M34,66 A22,22 0 1 1 74,66" stroke="#1DB981" stroke-width="6"/>
+    <path d="M43,62 A12,12 0 1 1 65,62" stroke="#7FE3BE" stroke-width="5"/>
+  </g>
+  <circle cx="54" cy="56" r="4.5" fill="#fff"/>
+</svg>
