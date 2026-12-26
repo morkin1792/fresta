@@ -1,0 +1,17 @@
+# WhatsApp session keys, access codes, signing keys and logs: never commit.
+server.json
+server-usage.json
+*.jks
+*.keystore
+*.db
+*.db-*
+*.db.*
+/dns
+/dns-given
+/server
+/client.sock
+*.log
+/fresta
+/*.png
+.test/
+.tools/

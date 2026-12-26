@@ -1,0 +1,131 @@
+# Tests and builds everything on every push. The files are at the bottom of the
+# run's page (Actions > the run > Artifacts), for trying them out.
+#
+# A push to main also publishes them on the Releases page, under the version in the
+# file VERSION, if that one is not there yet. ./build.sh raises it with each build;
+# ./build.sh 0.2.0 sets it. Actions > Build > Run workflow does the same by hand.
+#
+# One-time setup, without which nothing is built, on your computer:
+# ./android/make-key.sh. It makes the key that signs the Android app, keeps it in
+# a private repository of yours, and says how to store it here as the secret
+# KEYSTORE_BASE64.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          [[ -n $KEYSTORE_BASE64 ]] || { echo "::error::The secret KEYSTORE_BASE64 is missing. Run ./android/make-key.sh once on your computer: it says how to add it"; exit 1; }
+
+      # Only GitHub's own actions. Of others' code, the signing key is only near what
+      # builds the app: Gradle, its plugins and gomobile, all of fixed versions.
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable # the newest Go: its security fixes end up in the server
+      - name: Gradle
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+          echo "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531  $RUNNER_TEMP/gradle.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+
+      - name: Test
+        run: |
+          go test . ./core ./mobile
+          cd meowcaller
+          go test . ./relay ./stun ./signaling
+          cd ../hypermeow
+          go test .
+
+      - name: Look for known vulnerabilities in what we build on
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+      # macOS and Windows are only compiled, never run: see the README.
+      - name: Build for Linux, macOS and Windows
+        run: |
+          mkdir dist
+          build() { # system, processor, file name
+            CGO_ENABLED=0 GOOS=$1 GOARCH=$2 go build -trimpath -ldflags "-s -w" -o "dist/$3" .
+          }
+          build linux amd64 fresta-linux-amd64
+          build linux arm64 fresta-linux-arm64
+          build darwin arm64 fresta-macos-arm64-untested
+          build darwin amd64 fresta-macos-intel-untested
+          build windows amd64 fresta-windows-amd64-untested.exe
+
+      # Signed with the same key always, so that each can update the other. Only a pull
+      # request, which can hold anybody's code, does not get the key: its app is built
+      # unsigned, to see that it compiles, and not handed out.
+      - name: Build for Android
+        env:
+          KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE_BASE64 || '' }}
+          UNSIGNED: ${{ github.event_name == 'pull_request' && '1' || '' }}
+        run: |
+          if [[ -z $UNSIGNED ]]; then
+            base64 -d <<<"$KEYSTORE_BASE64" >"$RUNNER_TEMP/release.jks"
+            export KEYSTORE="$RUNNER_TEMP/release.jks"
+          fi
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export GRADLE="$RUNNER_TEMP/gradle-8.14.3/bin/gradle"
+          ./android/build.sh
+          (cd android && "$GRADLE" --no-daemon -q :app:testReleaseUnitTest)
+          if [[ -z $UNSIGNED ]]; then
+            out=android/app/build/outputs/apk/release
+            mv $out/app-arm64-v8a-release.apk dist/fresta-android.apk
+            mv $out/app-armeabi-v7a-release.apk dist/fresta-android-32bit.apk
+          fi
+          cp VERSION dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fresta
+          path: dist
+          if-no-files-found: error
+
+  # Apart, so that only this step, which runs none of the code, may write to the repository.
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    concurrency: publish # two pushes in a row: one after the other
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: fresta
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(cat dist/VERSION)
+          rm dist/VERSION
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::fresta $VERSION is published already. ./build.sh gives the next build a new number"
+            exit
+          fi
+          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "fresta $VERSION" --notes-file - <<'END'
+          Normal internet on networks that only let WhatsApp through, or only DNS. It goes through a server of your own, from Linux or Android.
+
+          ---
+          Note: the macOS and Windows files are not officially supported and were not tested. They may not work.
+          END
