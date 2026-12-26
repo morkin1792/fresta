@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+# Built from the Go code by build.sh
+app/libs/core.aar
+app/libs/core-sources.jar
